@@ -1,6 +1,7 @@
 function medianFilter(gray, w, h) {
   const out = new Uint8Array(gray.length);
   const win = new Array(9);
+
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       let k = 0;
