@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CountIt — Penghitung Objek Otomatis</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">UAP PCD 2026</span>
+      <h1>Count<span>It</span></h1>
+    </div>
+    <p>Hitung koin, biji-bijian, atau objek kecil lain secara otomatis. Seluruh pemrosesan dilakukan manual pada level array piksel RGBA.</p>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL KONTROL KIRI -->
+    <section class="panel" aria-label="Kontrol Parameter">
+      <div class="group">
+        <span class="group-title">1. Input Citra</span>
+        <label class="upload-box" for="inputGambar">
+          <span class="upload-icon">📁</span>
+          <span class="upload-text">Pilih Citra (PNG / JPG / JPEG)</span>
+          <input type="file" id="inputGambar" accept="image/png, image/jpeg">
+        </label>
+        <label class="field">
+          <span>Objek pada foto</span>
+          <select id="polaritas" class="ctl">
+            <option value="terang">Lebih terang dari latar</option>
+            <option value="gelap">Lebih gelap dari latar</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="group">
+        <span class="group-title">2. Preprocessing & Threshold</span>
+        <label class="check">
+          <input type="checkbox" id="useMedian" class="ctl" checked>
+          <span>Filter median 3×3 (kurangi noise)</span>
+        </label>
+        <label class="field">
+          <span>Metode threshold</span>
+          <select id="metode" class="ctl">
+            <option value="otsu">Otsu (otomatis)</option>
+            <option value="global">Global (manual)</option>
+          </select>
+        </label>
+        <label class="field">
+          <div class="label-row">
+            <span>Nilai Threshold (T)</span>
+            <output id="outT" class="pill">128</output>
+          </div>
+          <input type="range" id="sliderT" class="ctl" min="0" max="255" value="128" disabled>
+        </label>
+      </div>
+
+      <div class="group">
+        <span class="group-title">3. Operasi Morfologi</span>
+        <div class="grid-2">
+          <label class="field">
+            <span>Ukuran SE</span>
+            <select id="seUkuran" class="ctl">
+              <option value="3">3 × 3</option>
+              <option value="5">5 × 5</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Bentuk SE</span>
+            <select id="seBentuk" class="ctl">
+              <option value="persegi">Persegi</option>
+              <option value="silang">Silang</option>
+            </select>
+          </label>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="useOpening" class="ctl" checked>
+          <span>Opening (hapus bintik noise)</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="useClosing" class="ctl">
+          <span>Closing (tutup lubang objek)</span>
+        </label>
+      </div>
+
+      <div class="group">
+        <span class="group-title">4. Filter Pelabelan</span>
+        <label class="field">
+          <div class="label-row">
+            <span>Luas minimum objek</span>
+            <span class="pill"><output id="outMin">30</output> px</span>
+          </div>
+          <input type="range" id="sliderMin" class="ctl" min="0" max="500" value="30">
+        </label>
+      </div>
+
+      <button id="btnReset" type="button">↺ Reset Parameter</button>
+    </section>
+
+    <!-- AREA HASIL KANAN -->
+    <section class="stage">
+      <!-- KARTU HASIL JUMLAH OBJEK -->
+      <div class="count-card" aria-live="polite">
+        <div>
+          <span class="count-label">Total Objek Terdeteksi</span>
+          <p class="count-sub">Hasil pelabelan komponen terhubung (8-arah)</p>
+        </div>
+        <div class="count-number">
+          <strong id="jumlah">-</strong>
+          <span>objek</span>
+        </div>
+      </div>
+
+      <!-- DUA CANVAS UTAMA -->
+      <div class="canvases">
+        <figure class="canvas-card">
+          <figcaption><span>01</span> Citra Asli</figcaption>
+          <div class="canvas-wrap">
+            <canvas id="canvasAsli" width="400" height="300"></canvas>
+          </div>
+        </figure>
+        <figure class="canvas-card">
+          <figcaption><span>02</span> Citra Hasil & Pelabelan</figcaption>
+          <div class="canvas-wrap">
+            <canvas id="canvasHasil" width="400" height="300"></canvas>
+          </div>
+        </figure>
+      </div>
+
+      <!-- PANEL HISTOGRAM & INFO TEKNIS -->
+      <div class="info">
+        <figure class="info-card">
+          <figcaption>Histogram Grayscale <span class="legend-t">│ Garis Kuning = Nilai T</span></figcaption>
+          <canvas id="canvasHist" width="256" height="110"></canvas>
+        </figure>
+        <div class="info-card tech-card">
+          <h2>Informasi Teknis & Matriks SE</h2>
+          <pre id="infoTeknis">Unggah citra untuk memulai pemrosesan...</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/colorOps.js"></script>
+  <script src="js/histogram.js"></script>
+  <script src="js/filter.js"></script>
+  <script src="js/segmentation.js"></script>
+  <script src="js/morphology.js"></script>
+  <script src="js/counting.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
